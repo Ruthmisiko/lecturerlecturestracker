@@ -5,7 +5,7 @@
     <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center" style="gap:12px;">
         <div>
             <h1 class="font-weight-bold mb-0">Email Templates</h1>
-            <small class="text-muted">Saved messages for emailing payslips. The <strong>default</strong> one is filled in when the Email Payslip window opens.</small>
+            <small class="text-muted">Saved messages for emailing payment confirmations. The <strong>default</strong> one is filled in when the Email Payment Confirmation window opens.</small>
         </div>
         <a href="{{ route('email-templates.create') }}" class="btn btn-success"><i class="fas fa-plus mr-1"></i> Add Template</a>
     </div>
@@ -45,7 +45,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="3" class="text-center text-muted p-5">No templates yet. <a href="{{ route('email-templates.create') }}">Add one</a> to reuse it when emailing payslips.</td></tr>
+                        <tr><td colspan="3" class="text-center text-muted p-5">No templates yet. <a href="{{ route('email-templates.create') }}">Add one</a> to reuse it when emailing payment confirmations.</td></tr>
                     @endforelse
                 </tbody>
             </table>

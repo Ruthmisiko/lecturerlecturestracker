@@ -104,7 +104,7 @@ class LecturerPayroll
                 'tax_rate'          => (float) $lecturer->tax_rate,
                 'housing_levy_rate' => (float) $lecturer->housing_levy_rate,
             ] + $this->figures($lecturer, $own, $all, $unitFactor) + [
-                // The same figures split by the department each lecture was recorded in (one payslip each).
+                // The same figures split by the department each lecture was recorded in (one payment confirmation each).
                 'departments'       => $departments,
             ]);
         })->values();
@@ -166,7 +166,7 @@ class LecturerPayroll
     }
 
     /**
-     * One payslip per department the lecturer taught in during the period (just the row itself when
+     * One payment confirmation per department the lecturer taught in during the period (just the row itself when
      * they taught in no department or one). Each slip is the row with that department's figures.
      */
     public static function slips(object $row, ?int $departmentKey = null): array

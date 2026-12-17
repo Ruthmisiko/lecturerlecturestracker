@@ -6,7 +6,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-/** Payslip email: the user's subject and message, with the payslip PDF attached (none for a plain message). */
+/** Payment confirmation email: the user's subject and message, with the payment confirmation PDF attached (none for a plain message). */
 class PayslipMail extends Mailable
 {
     use Queueable, SerializesModels;

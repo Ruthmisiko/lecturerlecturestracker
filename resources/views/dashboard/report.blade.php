@@ -145,7 +145,7 @@
                                 <td><input type="text" class="form-control form-control-sm ref-input" maxlength="100" style="min-width:140px;" value="{{ $refs[$r->id . '_' . ($r->department_key ?? 0)] ?? '' }}" placeholder="e.g. QJ12ABC345" data-manual="{{ ($refs[$r->id . '_' . ($r->department_key ?? 0)] ?? '') !== '' ? 1 : 0 }}"></td>
                                 <td class="text-center text-nowrap">
                                     <button type="button" class="btn btn-xs btn-outline-primary save-row" title="Save this line"><i class="fas fa-save"></i></button>
-                                    <a href="#" class="btn btn-xs btn-outline-success payslip-link" title="Print payslip"><i class="fas fa-print"></i></a>
+                                    <a href="#" class="btn btn-xs btn-outline-success payslip-link" title="Print payment confirmation"><i class="fas fa-print"></i></a>
                                 </td>
                             </tr>
                         @endforeach
@@ -247,7 +247,7 @@
             if (el) el.textContent = fmt(grand[k]);
         });
 
-        // Downloads and payslips follow each row's payable statuses.
+        // Downloads and payment confirmations follow each row's payable statuses.
         document.querySelectorAll('.export-link').forEach(function (a) { a.href = reportUrl + '?' + query({ format: a.dataset.format }); });
         document.querySelectorAll('tr[data-lecturer]').forEach(function (tr) {
             var p = new URLSearchParams();

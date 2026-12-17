@@ -5,7 +5,7 @@
     <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center" style="gap:12px;">
         <div>
             <h1 class="font-weight-bold mb-0">Email Settings</h1>
-            <small class="text-muted">Accounts payslips are sent from. The <strong>default</strong> one is pre-selected when sending.</small>
+            <small class="text-muted">Accounts payment confirmations are sent from. The <strong>default</strong> one is pre-selected when sending.</small>
         </div>
         <a href="{{ route('email-configurations.create') }}" class="btn btn-success"><i class="fas fa-plus mr-1"></i> Add Email Account</a>
     </div>
@@ -50,7 +50,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="4" class="text-center text-muted p-5">No email accounts yet. <a href="{{ route('email-configurations.create') }}">Add one</a> to start emailing payslips.</td></tr>
+                        <tr><td colspan="4" class="text-center text-muted p-5">No email accounts yet. <a href="{{ route('email-configurations.create') }}">Add one</a> to start emailing payment confirmations.</td></tr>
                     @endforelse
                 </tbody>
             </table>

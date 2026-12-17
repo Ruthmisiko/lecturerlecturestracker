@@ -43,7 +43,7 @@
                     <label>Employer PIN</label>
                     <input type="text" name="employer_pin" class="form-control" maxlength="30"
                            value="{{ old('employer_pin', $institution->employer_pin) }}" placeholder="e.g. P051234567X">
-                    <small class="text-muted">Shown on payslips.</small>
+                    <small class="text-muted">Shown on payment confirmations.</small>
                 </div>
             </div>
         </div>

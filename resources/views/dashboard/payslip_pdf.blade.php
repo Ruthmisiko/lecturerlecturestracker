@@ -3,7 +3,7 @@
 @php $theme = \App\Support\Theme::for($lecturer->institution); $logoPath = $theme->logoPath(); $letterheadPath = $lecturer->institution?->assetPath('letterhead'); @endphp
 <head>
     <meta charset="UTF-8">
-    <title>Payslip — {{ $lecturer->name }}</title>
+    <title>Payment Confirmation — {{ $lecturer->name }}</title>
     <style>
         /* Half-width A4 slip (105 × 210 mm) */
         @page { margin: 8mm 7mm; }
@@ -64,7 +64,7 @@
         @endif
     </div>
 
-    <div class="title">PAYSLIP</div>
+    <div class="title">PAYMENT CONFIRMATION</div>
     @if ($employerPin = $lecturer->institution->employer_pin ?? null)
         <div class="employer">Employer PIN: <strong>{{ $employerPin }}</strong></div>
     @endif

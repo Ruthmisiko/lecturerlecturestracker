@@ -261,7 +261,7 @@
         </div>
     @endif
 
-    {{-- Email payslip --}}
+    {{-- Email payment confirmation --}}
     @php
         $periodText = !$from && !$to ? 'all lectures to date' : (($from ? \Carbon\Carbon::parse($from)->format('d M Y') : 'the start') . ' to ' . ($to ? \Carbon\Carbon::parse($to)->format('d M Y') : 'today'));
         $institutionName = \App\Models\Institution::find(Auth::user()->currentInstitutionId())?->name;
@@ -270,7 +270,7 @@
         <div class="modal-dialog modal-lg" role="document">
             <form class="modal-content" id="emailForm">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="emailModalTitle"><i class="far fa-envelope mr-1"></i> Email Payslip</h5>
+                    <h5 class="modal-title" id="emailModalTitle"><i class="far fa-envelope mr-1"></i> Email Payment Confirmation</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                 </div>
                 <div class="modal-body">
@@ -329,7 +329,7 @@
                             <p class="small text-muted mt-2 mb-2">Click in the subject or message, then click a detail to insert this lecturer's value there.</p>
                             @include('email_templates._placeholders')
                         </details>
-                        <div class="small text-muted"><i class="fas fa-paperclip mr-1"></i> Attachment: <span id="emailAttachment"></span> (payslip for the period and payable hours shown on the dashboard)</div>
+                        <div class="small text-muted"><i class="fas fa-paperclip mr-1"></i> Attachment: <span id="emailAttachment"></span> (payment confirmation for the period and payable hours shown on the dashboard)</div>
                         <div class="alert mt-3 mb-0 d-none" id="emailResult"></div>
                     @endif
                 </div>
@@ -482,13 +482,13 @@
         if (btn) copyText(btn.closest('.narration-box').querySelector('.narration-text').textContent, btn);
     });
 
-    // Payslip link; with a department key, just that department's slip.
+    // Payment confirmation link; with a department key, just that department's slip.
     function slipUrl(id, deptKey) {
         var url = payslipUrl.replace('__ID__', id);
         return deptKey == null ? url : url + (url.indexOf('?') === -1 ? '?' : '&') + 'department=' + deptKey;
     }
 
-    // Departments the lecturer taught in during the period (more than one = one payslip each).
+    // Departments the lecturer taught in during the period (more than one = one payment confirmation each).
     function parts(r) { return r.departments || []; }
     function isSplit(r) { return parts(r).length > 1; }
 
@@ -539,7 +539,7 @@
         var body;
         if (split) {
             body = '<div class="alert alert-info small py-2 my-2"><i class="fas fa-layer-group mr-1"></i>Taught in ' + parts(r).length +
-                    ' departments: one payslip per department. Total net pay <strong>' + money(r.net) + '</strong> for ' + r.hours.toFixed(4) + ' hrs.</div>' +
+                    ' departments: one payment confirmation per department. Total net pay <strong>' + money(r.net) + '</strong> for ' + r.hours.toFixed(4) + ' hrs.</div>' +
                 parts(r).map(function (d) {
                     var s = slip(r, d);
                     return '<div class="border rounded p-3 mt-3">' +
@@ -563,14 +563,14 @@
                 '<div><h4 class="mb-0 font-weight-bold">' + esc(r.name) + '</h4><span class="text-muted">' + esc(deptLabel) + '</span></div>' +
                 '<div class="text-nowrap">' +
                     '<a href="{{ url('lecturers') }}/' + r.id + '" class="btn btn-sm btn-outline-brand mr-1">View lectures</a>' +
-                    '<a href="' + slipUrl(r.id) + '" class="btn btn-sm btn-success mr-1"><i class="fas fa-print mr-1"></i>Print Payslip' + (split ? 's' : '') + '</a>' +
-                    (canEmail ? '<button type="button" class="btn btn-sm btn-brand email-payslip" data-id="' + r.id + '"><i class="far fa-envelope mr-1"></i>Email Payslip' + (split ? 's' : '') + '</button>' : '') +
+                    '<a href="' + slipUrl(r.id) + '" class="btn btn-sm btn-success mr-1"><i class="fas fa-print mr-1"></i>Print Payment Confirmation' + (split ? 's' : '') + '</a>' +
+                    (canEmail ? '<button type="button" class="btn btn-sm btn-brand email-payslip" data-id="' + r.id + '"><i class="far fa-envelope mr-1"></i>Email Payment Confirmation' + (split ? 's' : '') + '</button>' : '') +
                 '</div>' +
             '</div>' +
             (r.rate <= 0 && r.hours > 0 ? '<div class="alert alert-warning py-2 small">No rate per hour set for this lecturer.</div>' : '') +
             line('KRA PIN', esc(r.kra_pin)) +
             body +
-            (lastEmailed[r.id] ? '<p class="small text-success mt-3 mb-0"><i class="far fa-envelope mr-1"></i>Payslip last emailed to ' + esc(lastEmailed[r.id].to) + ' on ' + esc(lastEmailed[r.id].at) + '</p>' : '') +
+            (lastEmailed[r.id] ? '<p class="small text-success mt-3 mb-0"><i class="far fa-envelope mr-1"></i>Payment confirmation last emailed to ' + esc(lastEmailed[r.id].to) + ' on ' + esc(lastEmailed[r.id].at) + '</p>' : '') +
             (r.last_lecture ? '<p class="small text-muted mt-3 mb-0">Last lecture: ' + esc(r.last_lecture) + '</p>' : '');
 
         document.querySelectorAll('.lecturer-item').forEach(function (el) {
@@ -589,7 +589,7 @@
         });
     });
 
-    // ---- Email payslip ----
+    // ---- Email payment confirmation ----
     @php
         $emailUrl = route('dashboard.payslip.email', ['lecturer' => '__ID__']) . '?' . http_build_query(request()->only('from', 'to', 'statuses'));
         $lastEmailedJs = (object) $lastEmailed->all();
@@ -601,16 +601,16 @@
     var templates    = @json($emailTemplates->keyBy('id'));
     var defaultTpl   = @json($emailTemplates->firstWhere('is_default', true)?->id);
     var emailFor     = null;
-    var emailDept    = null;   // a department key = email just that department's payslip
+    var emailDept    = null;   // a department key = email just that department's payment confirmation
     // True when the open email goes out as several emails (one per department).
     function multiEmail() { return emailDept === null && isSplit(rows[emailFor]); }
 
     // Fills the subject and message from the chosen template ('' = the standard message).
     function applyTemplate(tplId) {
         var r = rows[emailFor], tpl = templates[tplId];
-        var subject = tpl ? tpl.subject : 'Payslip – {name} – {period}';
+        var subject = tpl ? tpl.subject : 'Payment Confirmation – {name} – {period}';
         var body = tpl ? tpl.body :
-            'Dear {name},\n\nPlease find attached your payslip for {period}.\n\n' +
+            'Dear {name},\n\nPlease find attached your payment confirmation for {period}.\n\n' +
             'Hours: {hours}\nGross amount: {gross}\nNet pay: {net}\n\nKind regards,\n{institution}';
         // Split lecturers keep the {tags}: the server fills them separately for each department's email.
         var fill = multiEmail() ? function (t) { return t; } : fillPlaceholders;
@@ -649,7 +649,7 @@
         return text.replace(/\{(\w+)\}/g, function (m, key) { return values.hasOwnProperty(key) ? values[key] : m; });
     }
 
-    // Clicking a detail in the Email Payslip window inserts the lecturer's value, not the tag
+    // Clicking a detail in the Email Payment Confirmation window inserts the lecturer's value, not the tag
     // (split lecturers keep the tag, since each department's email gets its own values).
     window.resolvePlaceholder = function (tag) { return emailFor && !multiEmail() ? fillPlaceholders(tag) : tag; };
 
@@ -665,12 +665,12 @@
         var slug = function (s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''); };
         var one = emailDept !== null ? parts(r).filter(function (d) { return String(d.department_key) === String(emailDept); })[0] : null;
         document.getElementById('emailAttachment').textContent = one
-            ? 'payslip_' + slug(r.name) + '_' + slug(one.department) + '.pdf (' + one.department + ' only)'
+            ? 'payment_confirmation_' + slug(r.name) + '_' + slug(one.department) + '.pdf (' + one.department + ' only)'
             : isSplit(r)
-            ? parts(r).length + ' separate emails, one per department, each with its payslip (' +
-              parts(r).map(function (d) { return 'payslip_' + slug(r.name) + '_' + slug(d.department) + '.pdf'; }).join(', ') +
+            ? parts(r).length + ' separate emails, one per department, each with its payment confirmation (' +
+              parts(r).map(function (d) { return 'payment_confirmation_' + slug(r.name) + '_' + slug(d.department) + '.pdf'; }).join(', ') +
               '). {Details} are filled in for each department'
-            : 'payslip_' + slug(r.name) + '.pdf';
+            : 'payment_confirmation_' + slug(r.name) + '.pdf';
         document.getElementById('emailResult').className = 'alert mt-3 mb-0 d-none';
         $('#emailModal').modal('show');
     }

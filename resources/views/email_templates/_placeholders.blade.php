@@ -32,7 +32,7 @@
             : btn.closest('form, .modal-content').querySelector('textarea[data-placeholder-target]');
         if (!field) return;
 
-        // A page can fill in real values instead of the tag (the Email Payslip window does).
+        // A page can fill in real values instead of the tag (the Email Payment Confirmation window does).
         var text = window.resolvePlaceholder ? window.resolvePlaceholder(btn.dataset.insert) : btn.dataset.insert;
         var start = field.selectionStart, end = field.selectionEnd;
         field.value = field.value.slice(0, start) + text + field.value.slice(end);

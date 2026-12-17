@@ -11,7 +11,7 @@
     <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center" style="gap:12px;">
         <div>
             <h1 class="font-weight-bold mb-0">Bulk Email</h1>
-            <small class="text-muted">Email many lecturers at once, with or without their payslips. Each email is filled in with that lecturer's own details.</small>
+            <small class="text-muted">Email many lecturers at once, with or without their payment confirmations. Each email is filled in with that lecturer's own details.</small>
         </div>
         @if (Auth::user()->hasAccess('email-template.manage'))
             <a href="{{ route('email-templates.index') }}" class="btn btn-outline-secondary"><i class="far fa-file-alt mr-1"></i> Email Templates</a>
@@ -23,7 +23,7 @@
     @include('flash::message')
     @include('adminlte-templates::common.errors')
 
-    {{-- Period and payable statuses: used for payslips and for the pay/hours details --}}
+    {{-- Period and payable statuses: used for payment confirmations and for the pay/hours details --}}
     <form method="GET" class="card">
         <div class="card-body py-3 d-flex flex-wrap align-items-end" style="gap:12px;">
             <div>
@@ -144,9 +144,9 @@
                             </div>
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="radio" name="attach_payslip" value="1" id="sendPayslip" {{ old('attach_payslip') ? 'checked' : '' }}>
-                                <label class="form-check-label" for="sendPayslip">Message + payslip PDF</label>
+                                <label class="form-check-label" for="sendPayslip">Message + payment confirmation PDF</label>
                             </div>
-                            <small class="text-muted d-block" id="payslipNote">Each lecturer gets their own payslip for {{ $periodText }}; one entry is listed per department taught in, and each ticked department's payslip is emailed separately. Lecturers with no payable hours in the period are skipped.</small>
+                            <small class="text-muted d-block" id="payslipNote">Each lecturer gets their own payment confirmation for {{ $periodText }}; one entry is listed per department taught in, and each ticked department's payment confirmation is emailed separately. Lecturers with no payable hours in the period are skipped.</small>
                         </div>
 
                         <div class="form-group">
@@ -239,7 +239,7 @@
         count();
     });
 
-    // Payslip note only when attaching payslips.
+    // Payment confirmation note only when attaching payment confirmations.
     function payslipNote() {
         document.getElementById('payslipNote').style.display = document.getElementById('sendPayslip').checked ? '' : 'none';
     }
@@ -248,7 +248,7 @@
     form.addEventListener('submit', function (e) {
         var n = form.querySelectorAll('.pick:checked').length;
         if (!n) { e.preventDefault(); alert('Tick at least one lecturer.'); return; }
-        var what = document.getElementById('sendPayslip').checked ? 'this message and their payslips' : 'this message';
+        var what = document.getElementById('sendPayslip').checked ? 'this message and their payment confirmations' : 'this message';
         if (!confirm('Send ' + what + ' to ' + n + ' lecturer' + (n === 1 ? '' : 's') + '?')) { e.preventDefault(); return; }
         var btn = document.getElementById('bulkSend');
         btn.disabled = true;

@@ -261,7 +261,7 @@ class DashboardController extends Controller
             ->download($this->payslipFileName($lecturer, count($slips) === 1 && count($row->departments) > 1 ? $slips[0] : null));
     }
 
-    /** Emails a lecturer's payslip PDF (same period/statuses as on screen) through a chosen email account. */
+    /** Emails a lecturer's payment confirmation PDF (same period/statuses as on screen) through a chosen email account. */
     public function emailPayslip(Request $request, $lecturerId)
     {
         $this->authorizeAccess('payslip.email');
@@ -286,8 +286,8 @@ class DashboardController extends Controller
         $statuses = $this->statuses($request);
         [$lecturer, $row] = $this->payslipRow($lecturerId, $from, $to, $statuses);
 
-        // A lecturer who taught in several departments gets one email per department, each with that payslip.
-        // With a department chosen on the dashboard, only that department's payslip is emailed.
+        // A lecturer who taught in several departments gets one email per department, each with that payment confirmation.
+        // With a department chosen on the dashboard, only that department's payment confirmation is emailed.
         $deptKey     = $request->filled('department') ? $request->integer('department') : null;
         $slips       = LecturerPayroll::slips($row, $deptKey);
         abort_unless($slips, 404);
@@ -331,15 +331,15 @@ class DashboardController extends Controller
         ]);
 
         $message = $split && count($slips) === 1
-            ? "{$sent[0]} payslip sent to {$data['to']}."
+            ? "{$sent[0]} payment confirmation sent to {$data['to']}."
             : ($split
-            ? count($slips) . " payslips (one per department: " . implode(', ', $sent) . ") sent to {$data['to']}."
-            : "Payslip sent to {$data['to']}.");
+            ? count($slips) . " payment confirmations (one per department: " . implode(', ', $sent) . ") sent to {$data['to']}."
+            : "Payment confirmation sent to {$data['to']}.");
 
         return response()->json(['message' => $message, 'sent_at' => now()->format('d M Y, H:i')]);
     }
 
-    /** [Lecturer, payroll row] for a lecturer's payslip. */
+    /** [Lecturer, payroll row] for a lecturer's payment confirmation. */
     protected function payslipRow($lecturerId, ?string $from, ?string $to, ?array $statuses): array
     {
         $lecturer = Lecturer::with('department', 'institution')->findOrFail($lecturerId);
@@ -350,7 +350,7 @@ class DashboardController extends Controller
         return [$lecturer, $row];
     }
 
-    /** Payslip PDF, one page per slip (see LecturerPayroll::slips), from already-calculated figures. */
+    /** Payment confirmation PDF, one page per slip (see LecturerPayroll::slips), from already-calculated figures. */
     protected function payslipPdfFor(Lecturer $lecturer, array $slips, ?string $from, ?string $to, ?array $statuses)
     {
         $period = $this->periodLabel($from, $to);
@@ -359,10 +359,10 @@ class DashboardController extends Controller
             ->setPaper([0, 0, 297.64, 595.28]); // half-width A4: 105 × 210 mm
     }
 
-    /** e.g. payslip_akello_shem_juma.pdf, or payslip_akello_shem_juma_clinical_medicine.pdf for one department's slip. */
+    /** e.g. payment_confirmation_akello_shem_juma.pdf, or payment_confirmation_akello_shem_juma_clinical_medicine.pdf for one department's slip. */
     protected function payslipFileName(Lecturer $lecturer, ?object $slip = null): string
     {
-        return 'payslip_' . str($lecturer->name)->slug('_') . ($slip ? '_' . str($slip->department)->slug('_') : '') . '.pdf';
+        return 'payment_confirmation_' . str($lecturer->name)->slug('_') . ($slip ? '_' . str($slip->department)->slug('_') : '') . '.pdf';
     }
 
     protected function excel($sections, $totals, string $period)

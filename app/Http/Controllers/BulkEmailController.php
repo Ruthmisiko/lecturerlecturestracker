@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Auth;
 
 /**
  * Email many lecturers at once: a message (placeholders filled per lecturer),
- * optionally with each one's payslip PDF for the chosen period and payable statuses.
+ * optionally with each one's payment confirmation PDF for the chosen period and payable statuses.
  */
 class BulkEmailController extends DashboardController
 {
@@ -30,7 +30,7 @@ class BulkEmailController extends DashboardController
         $statuses    = $this->statuses($request);
 
         return view('bulk_email.create', [
-            // One entry per lecturer per department taught in, so each department's payslip can be picked.
+            // One entry per lecturer per department taught in, so each department's payment confirmation can be picked.
             'rows'        => (new LecturerPayroll(Auth::user(), $from, $to, $statuses))->rows()
                 ->flatMap(fn ($r) => LecturerPayroll::slips($r))->values(),
             'departments' => Department::orderBy('name')->get(['id', 'name']),
@@ -93,11 +93,11 @@ class BulkEmailController extends DashboardController
                 continue;
             }
             if ($attach && $row->hours <= 0) {
-                $results[] = $result + ['status' => 'skipped', 'note' => 'No payable hours in this period, so no payslip'];
+                $results[] = $result + ['status' => 'skipped', 'note' => 'No payable hours in this period, so no payment confirmation'];
                 continue;
             }
 
-            // With payslips, a lecturer who taught in several departments gets one email per department.
+            // With payment confirmations, a lecturer who taught in several departments gets one email per department.
             $allSlips = LecturerPayroll::slips($row);
             $split    = count($allSlips) > 1;
             $keys     = $picked[$lecturer->id];
@@ -110,7 +110,7 @@ class BulkEmailController extends DashboardController
                 $body    = EmailTemplate::fillPlaceholders($data['body'], $slip, $period, $institution);
 
                 if ($attach && $slip->hours <= 0) {
-                    $results[] = $label + $result + ['status' => 'skipped', 'note' => 'No payable hours in this department, so no payslip'];
+                    $results[] = $label + $result + ['status' => 'skipped', 'note' => 'No payable hours in this department, so no payment confirmation'];
                     continue;
                 }
 
@@ -139,7 +139,7 @@ class BulkEmailController extends DashboardController
                     ]);
                 }
 
-                $results[] = $label + $result + ['status' => 'sent', 'note' => $attach ? 'With payslip' : ''];
+                $results[] = $label + $result + ['status' => 'sent', 'note' => $attach ? 'With payment confirmation' : ''];
             }
         }
 
@@ -163,7 +163,7 @@ class BulkEmailController extends DashboardController
         return view('bulk_email.result', ['results' => collect($sent['results'])] + $sent);
     }
 
-    /** e.g. "all lectures to date" or "01 Oct 2026 to 31 Oct 2026" (as in the Email Payslip window). */
+    /** e.g. "all lectures to date" or "01 Oct 2026 to 31 Oct 2026" (as in the Email Payment Confirmation window). */
     private function periodText(?string $from, ?string $to): string
     {
         if (!$from && !$to) {

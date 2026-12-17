@@ -27,8 +27,8 @@ class EmailTemplateController extends Controller
     public function create()
     {
         return view('email_templates.form', ['template' => new EmailTemplate([
-            'subject' => 'Payslip – {name} – {period}',
-            'body'    => "Dear {name},\n\nPlease find attached your payslip for {period}.\n\nHours: {hours}\nGross amount: {gross}\nNet pay: {net}\n\nKind regards,\n{institution}",
+            'subject' => 'Payment Confirmation – {name} – {period}',
+            'body'    => "Dear {name},\n\nPlease find attached your payment confirmation for {period}.\n\nHours: {hours}\nGross amount: {gross}\nNet pay: {net}\n\nKind regards,\n{institution}",
         ])]);
     }
 

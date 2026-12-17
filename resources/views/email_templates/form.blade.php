@@ -19,7 +19,7 @@
 
                     <div class="card-body">
                         <div class="form-group">
-                            <label>Template name <span class="text-danger">*</span></label>                            <input type="text" name="name" class="form-control" required maxlength="100" value="{{ old('name', $template->name) }}" placeholder="e.g. Monthly payslip">
+                            <label>Template name <span class="text-danger">*</span></label>                            <input type="text" name="name" class="form-control" required maxlength="100" value="{{ old('name', $template->name) }}" placeholder="e.g. Monthly payment confirmation">
                         </div>
                         <div class="form-group">
                             <label>Subject <span class="text-danger">*</span></label>

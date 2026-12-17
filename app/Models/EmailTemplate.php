@@ -9,7 +9,7 @@ class EmailTemplate extends Model
 {
     use BelongsToInstitution;
 
-    /** Placeholders filled in from the lecturer's payslip when the template is picked, by group. */
+    /** Placeholders filled in from the lecturer's payment confirmation when the template is picked, by group. */
     public const PLACEHOLDERS = [
         'Lecturer' => [
             '{name}'       => 'Lecturer name',
@@ -25,7 +25,7 @@ class EmailTemplate extends Model
             '{branch}'         => 'Branch',
         ],
         'Lectures' => [
-            '{period}'        => 'Payslip period',
+            '{period}'        => 'Payment confirmation period',
             '{period_taught}' => 'Months taught',
             '{sessions}'      => 'Lecture sessions',
             '{hours}'         => 'Payable hours',
@@ -51,7 +51,7 @@ class EmailTemplate extends Model
 
     protected $casts = ['is_default' => 'boolean'];
 
-    /** Replaces the placeholders in $text with one lecturer's details (same values as the Email Payslip window). */
+    /** Replaces the placeholders in $text with one lecturer's details (same values as the Email Payment Confirmation window). */
     public static function fillPlaceholders(string $text, object $row, string $period, string $institution): string
     {
         $missing = '(not on record)';
